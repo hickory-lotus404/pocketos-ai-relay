@@ -1,0 +1,14 @@
+name = "pocketos-ai-relay"
+main = "worker.js"
+compatibility_date = "2024-06-20"
+
+# 上游大模型接口（OpenAI 兼容）。换厂商只改这一行：
+#   DeepSeek:  https://api.deepseek.com/chat/completions
+#   Moonshot:  https://api.moonshot.cn/v1/chat/completions
+#   智谱:      https://open.bigmodel.cn/api/paas/v4/chat/completions
+[vars]
+UPSTREAM = "https://api.deepseek.com/chat/completions"
+
+# ⚠️ 下面两个是密钥，不要写进本文件！用命令设置（见 README）：
+#   npx wrangler secret put API_KEY    ← 真实大模型密钥
+#   npx wrangler secret put MY_TOKEN   ← 你自己定的通行口令
