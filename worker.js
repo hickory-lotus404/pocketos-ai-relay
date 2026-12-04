@@ -15,22 +15,28 @@ export default {
     function providers() {
       const list = [];
       if (env.API_KEY) list.push({
-        prefix: 'deepseek',
+        prefixes: ['deepseek'],
         url: 'https://api.deepseek.com/chat/completions',
         key: env.API_KEY,
         models: ['deepseek-chat', 'deepseek-reasoner'],
       });
-      if (env.GEMINI_API_KEY) list.push({
-        prefix: 'gemini',
-        url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-        key: env.GEMINI_API_KEY,
-        models: ['gemini-2.5-pro', 'gemini-2.5-flash'],
+      if (env.MOONSHOT_API_KEY) list.push({
+        prefixes: ['moonshot', 'kimi'],
+        url: 'https://api.moonshot.cn/v1/chat/completions',
+        key: env.MOONSHOT_API_KEY,
+        models: ['moonshot-v1-8k', 'kimi-latest'],
       });
       if (env.GLM_API_KEY) list.push({
-        prefix: 'glm',
+        prefixes: ['glm'],
         url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
         key: env.GLM_API_KEY,
         models: ['glm-4-flash', 'glm-4-air'],
+      });
+      if (env.GEMINI_API_KEY) list.push({
+        prefixes: ['gemini'],
+        url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+        key: env.GEMINI_API_KEY,
+        models: ['gemini-2.5-pro', 'gemini-2.5-flash'],
       });
       return list;
     }
@@ -38,7 +44,7 @@ export default {
     // 模型清单（给聊天软件的“拉取模型”按钮用）
     if ((path === '/v1/models' || path === '/models') && request.method === 'GET') {
       const data = providers().flatMap(p =>
-        p.models.map(m => ({ id: m, object: 'model', created: 0, owned_by: p.prefix }))
+        p.models.map(m => ({ id: m, object: 'model', created: 0, owned_by: p.prefixes[0] }))
       );
       return Response.json({ object: 'list', data }, { headers: { ...cors, 'Content-Type': 'application/json' } });
     }
@@ -51,9 +57,9 @@ export default {
         return Response.json({ error: { message: 'bad request body' } }, { status: 400, headers: cors });
       }
       const model = String(body.model || '').toLowerCase();
-      const p = providers().find(p => model.startsWith(p.prefix));
+      const p = providers().find(p => p.prefixes.some(x => model.startsWith(x)));
       if (!p) return Response.json({
-        error: { message: `没有为模型「${body.model}」配置密钥。当前已开通的前缀：${providers().map(x => x.prefix).join(', ') || '（无）'}` },
+        error: { message: `没有为模型「${body.model}」配置密钥。当前已开通的前缀：${providers().flatMap(x => x.prefixes).join(', ') || '（无）'}` },
       }, { status: 400, headers: cors });
       const res = await fetch(p.url, {
         method: 'POST',
