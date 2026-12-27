@@ -61,6 +61,11 @@ export default {
       if (!p) return Response.json({
         error: { message: `没有为模型「${body.model}」配置密钥。当前已开通的前缀：${providers().flatMap(x => x.prefixes).join(', ') || '（无）'}` },
       }, { status: 400, headers: cors });
+      // Kimi 新模型是“只会思考”型：不限制会把字数额度全耗在思考上，导致回复为空。
+      // 统一改成低强度思考，又快又能正常出正文。
+      if (p.prefixes.includes('kimi') && body.reasoning_effort === undefined) {
+        body.reasoning_effort = 'low';
+      }
       const res = await fetch(p.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${p.key}` },
