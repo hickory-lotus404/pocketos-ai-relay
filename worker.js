@@ -61,10 +61,12 @@ export default {
       if (!p) return Response.json({
         error: { message: `没有为模型「${body.model}」配置密钥。当前已开通的前缀：${providers().flatMap(x => x.prefixes).join(', ') || '（无）'}` },
       }, { status: 400, headers: cors });
-      // Kimi 新模型是“只会思考”型：不限制会把字数额度全耗在思考上，导致回复为空。
-      // 统一改成低强度思考，又快又能正常出正文。
-      if (p.prefixes.includes('kimi') && body.reasoning_effort === undefined) {
-        body.reasoning_effort = 'low';
+      // Kimi k3 系列的硬性要求：
+      // 1. “只会思考”型模型，思考会吃掉回复额度 → 统一低强度思考
+      // 2. 温度只接受 1，其他值直接报 400 → 强制改成 1
+      if (p.prefixes.includes('kimi')) {
+        if (body.reasoning_effort === undefined) body.reasoning_effort = 'low';
+        body.temperature = 1;
       }
       const res = await fetch(p.url, {
         method: 'POST',
