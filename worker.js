@@ -64,9 +64,12 @@ export default {
       // Kimi k3 系列的硬性要求：
       // 1. “只会思考”型模型，思考会吃掉回复额度 → 统一低强度思考
       // 2. 温度只接受 1，其他值直接报 400 → 强制改成 1
+      // 3. presence_penalty / frequency_penalty 只接受 0 → 直接移除
       if (p.prefixes.includes('kimi')) {
         if (body.reasoning_effort === undefined) body.reasoning_effort = 'low';
         body.temperature = 1;
+        delete body.presence_penalty;
+        delete body.frequency_penalty;
       }
       const res = await fetch(p.url, {
         method: 'POST',
