@@ -24,7 +24,7 @@ export default {
         prefixes: ['moonshot', 'kimi'],
         url: 'https://api.moonshot.cn/v1/chat/completions',
         key: env.MOONSHOT_API_KEY,
-        models: ['moonshot-v1-8k', 'kimi-latest'],
+        models: ['kimi-k3', 'kimi-k3.1-pro'],
       });
       if (env.GLM_API_KEY) list.push({
         prefixes: ['glm'],
